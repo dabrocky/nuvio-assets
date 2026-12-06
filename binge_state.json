@@ -1,0 +1,26 @@
+{
+  "last_updated_utc": "2026-12-06T08:15:00Z",
+  "primary_title": {
+    "id": "movie:634649",
+    "media_type": "movie",
+    "title": "Spider-Man: No Way Home",
+    "year": "2021"
+  },
+  "gif_titles": [
+    {
+      "id": "movie:634649",
+      "media_type": "movie",
+      "title": "Spider-Man: No Way Home",
+      "year": "2021"
+    },
+    {
+      "id": "movie:157336",
+      "media_type": "movie",
+      "title": "Interstellar",
+      "year": "2014"
+    }
+  ],
+  "recent_ids": [
+    "movie:634649"
+  ]
+}
