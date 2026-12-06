@@ -1,0 +1,67 @@
+name: Update Binge AU Artwork
+
+on:
+  schedule:
+    # Fortnightly on the 1st and 15th at 17:00 UTC (3:00 AM AEST Brisbane)
+    - cron: '0 17 1,15 * *'
+  workflow_dispatch:
+    inputs:
+      force_id:
+        description: "Optional TMDB override e.g. movie:550 or tv:1399"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-binge-artwork
+  cancel-in-progress: false
+
+jobs:
+  update-artwork:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+
+      - name: Ensure ffmpeg is available
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate Binge AU artwork
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          FORCE_ID: ${{ inputs.force_id }}
+        run: |
+          if [ -n "$FORCE_ID" ]; then
+            python scripts/update_binge_art.py --force-id "$FORCE_ID"
+          else
+            python scripts/update_binge_art.py
+          fi
+
+      - name: Commit and push updated artwork
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add binge.cover.webp binge.backdrop.webp binge.focus.gif binge_state.json
+          if git diff --cached --quiet; then
+            echo "No artwork changes to commit."
+            exit 0
+          fi
+          PRIMARY_TITLE=$(python -c "import json; print(json.load(open('binge_state.json', encoding='utf-8'))['primary_title']['title'])")
+          git commit -m "chore(artwork): refresh Binge AU headliner (${PRIMARY_TITLE}) [skip ci]"
+          git push
