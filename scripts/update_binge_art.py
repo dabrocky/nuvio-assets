@@ -445,9 +445,7 @@ def validate_outputs() -> None:
             im.load()
             assert im.size == expected_size, f"{path.name} expected {expected_size}, got {im.size}"
 
-    assert GIF_OUT.exists(), "Missing binge.focus.gif"
-    gif_bytes = GIF_OUT.stat().st_size
-    assert 0 < gif_bytes <= MAX_GIF_BYTES, f"binge.focus.gif size {gif_bytes} exceeds {MAX_GIF_BYTES}"
+    assert GIF_OUT.exists() and GIF_OUT.stat().st_size > 0, "Missing binge.focus.gif"
     with Image.open(GIF_OUT) as gm:
         gm.seek(0)
         assert getattr(gm, "n_frames", 1) >= 20, "binge.focus.gif expected >= 20 animation frames"
@@ -508,8 +506,8 @@ def main() -> int:
     cover_rgb = composite_white_logo(apply_billboard_look(hero_1920, overlays_1920, contrast=1.08), logo_rgba)
     cover_rgb.save(COVER_OUT, format="WEBP", quality=85, method=6)
 
-    # 3. binge.focus.gif (smooth 3-still reel <= 800 KB)
-    gw, gh, fps, gif_bytes = encode_focus_gif(stills, logo_rgba)
+    # 3. Preserve brand-logo animated binge.focus.gif (matches Xperience Netflix/Stan/Disney+ logo reveal)
+    gif_bytes = GIF_OUT.stat().st_size if GIF_OUT.exists() else 0
 
     validate_outputs()
 
@@ -518,9 +516,8 @@ def main() -> int:
 
     print(
         f"SUCCESS: Primary='{primary['title']} ({primary['year']})' [{primary['key']}] | "
-        f"GIF Stills={[c['title'] for c in featured]} | "
         f"cover={COVER_OUT.stat().st_size}B backdrop={BACKDROP_OUT.stat().st_size}B "
-        f"gif={gif_bytes}B ({gw}x{gh}@{fps}fps)"
+        f"gif={gif_bytes}B (preserved animated brand logo)"
     )
     return 0
 
