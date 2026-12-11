@@ -1,13 +1,23 @@
-name: Update Binge AU Artwork
+name: Update Binge, AU FTA & Spotlight Artwork
 
 on:
   schedule:
     # Fortnightly on the 1st and 15th at 17:00 UTC (3:00 AM AEST Brisbane)
+    # Binge refreshes fortnightly (1st & 15th); AU FTA + Trending Spotlight refresh monthly (1st)
     - cron: '0 17 1,15 * *'
   workflow_dispatch:
     inputs:
+      refresh_scope:
+        description: "Which artwork sets to refresh (all, binge, au_fta_and_spotlight)"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - binge
+          - au_fta_and_spotlight
       force_id:
-        description: "Optional TMDB override e.g. movie:550 or tv:1399"
+        description: "Optional TMDB override for Binge e.g. movie:550 or tv:1399"
         required: false
         default: ""
 
@@ -31,18 +41,20 @@ jobs:
           python-version: '3.13'
           cache: 'pip'
 
-      - name: Ensure ffmpeg is available
+      - name: Ensure ffmpeg and clean sans-serif fonts are available
         run: |
+          sudo apt-get update
           if ! command -v ffmpeg >/dev/null 2>&1; then
-            sudo apt-get update
             sudo apt-get install -y ffmpeg
           fi
+          sudo apt-get install -y fonts-liberation
           ffmpeg -version | head -n 1
 
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Generate Binge AU artwork
+      - name: Generate Binge AU artwork (Fortnightly)
+        if: ${{ github.event_name == 'schedule' || inputs.refresh_scope == 'all' || inputs.refresh_scope == 'binge' }}
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           FORCE_ID: ${{ inputs.force_id }}
@@ -53,15 +65,41 @@ jobs:
             python scripts/update_binge_art.py
           fi
 
+      - name: Refresh AU Free-to-Air & Spotlight Trending artwork (Monthly on 1st or manual)
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
+          SCOPE: ${{ inputs.refresh_scope }}
+        run: |
+          DAY_OF_MONTH=$(date -u +%d)
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && { [ "$SCOPE" = "all" ] || [ "$SCOPE" = "au_fta_and_spotlight" ]; }; then
+            python scripts/update_au_fta_art.py
+          elif [ "$EVENT_NAME" = "schedule" ] && [ "$DAY_OF_MONTH" = "01" ]; then
+            python scripts/update_au_fta_art.py
+          else
+            echo "Skipping monthly AU FTA & Spotlight refresh (day=$DAY_OF_MONTH, scope=$SCOPE)."
+          fi
+
       - name: Commit and push updated artwork
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add binge.cover.webp binge.backdrop.webp binge.focus.gif binge_state.json
+          git add binge.cover.webp binge.backdrop.webp binge.focus.gif binge_state.json \
+                  abc_iview.cover.webp abc_iview.backdrop.webp \
+                  sbs_on_demand.cover.webp sbs_on_demand.backdrop.webp \
+                  7plus.cover.webp 7plus.backdrop.webp \
+                  9now.cover.webp 9now.backdrop.webp \
+                  10.cover.webp 10.backdrop.webp \
+                  abc_iview_kids.cover.webp abc_iview_kids.backdrop.webp \
+                  7plus_kids.cover.webp 7plus_kids.backdrop.webp \
+                  9now_kids.cover.webp 9now_kids.backdrop.webp \
+                  10_kids.cover.webp 10_kids.backdrop.webp \
+                  trending_movies.cover.webp trending_movies.backdrop.webp \
+                  trending_tv.cover.webp trending_tv.backdrop.webp \
+                  au_fta_state.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No artwork changes to commit."
             exit 0
           fi
-          PRIMARY_TITLE=$(python -c "import json; print(json.load(open('binge_state.json', encoding='utf-8'))['primary_title']['title'])")
-          git commit -m "chore(artwork): refresh Binge AU headliner (${PRIMARY_TITLE}) [skip ci]"
+          git commit -m "chore(artwork): refresh Binge, AU FTA & Spotlight covers [skip ci]"
           git push
