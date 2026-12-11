@@ -1,0 +1,84 @@
+{
+  "last_updated_utc": "2026-12-11T11:17:09Z",
+  "recent_by_slug": {
+    "abc_iview": [
+      "tv:79243"
+    ],
+    "sbs_on_demand": [
+      "tv:69478"
+    ],
+    "7plus": [
+      "tv:79744"
+    ],
+    "9now": [
+      "tv:44006"
+    ],
+    "10": [
+      "tv:157950"
+    ],
+    "abc_iview_kids": [
+      "tv:82728"
+    ],
+    "7plus_kids": [
+      "movie:10191"
+    ],
+    "9now_kids": [
+      "movie:116149"
+    ],
+    "10_kids": [
+      "tv:246"
+    ],
+    "trending_movies": [
+      "movie:1003596"
+    ],
+    "trending_tv": [
+      "tv:259909"
+    ]
+  },
+  "current": {
+    "abc_iview": {
+      "id": "tv:79243",
+      "title": "Mystery Road"
+    },
+    "sbs_on_demand": {
+      "id": "tv:69478",
+      "title": "The Handmaid's Tale"
+    },
+    "7plus": {
+      "id": "tv:79744",
+      "title": "The Rookie"
+    },
+    "9now": {
+      "id": "tv:44006",
+      "title": "Chicago Fire"
+    },
+    "10": {
+      "id": "tv:157950",
+      "title": "NCIS: Sydney"
+    },
+    "abc_iview_kids": {
+      "id": "tv:82728",
+      "title": "Bluey"
+    },
+    "7plus_kids": {
+      "id": "movie:10191",
+      "title": "How to Train Your Dragon"
+    },
+    "9now_kids": {
+      "id": "movie:116149",
+      "title": "Paddington"
+    },
+    "10_kids": {
+      "id": "tv:246",
+      "title": "Avatar: The Last Airbender"
+    },
+    "trending_movies": {
+      "id": "movie:1003596",
+      "title": "Avengers: Doomsday"
+    },
+    "trending_tv": {
+      "id": "tv:259909",
+      "title": "Dexter: Resurrection"
+    }
+  }
+}
