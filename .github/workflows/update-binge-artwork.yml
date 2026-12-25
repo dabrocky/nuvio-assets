@@ -103,3 +103,6 @@ jobs:
           fi
           git commit -m "chore(artwork): refresh Binge, AU FTA & Spotlight covers [skip ci]"
           git push
+
+      - name: Verify curated Nuvio plugin manifests and upstream JS URLs
+        run: python scripts/check_plugin_urls.py
